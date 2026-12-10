@@ -14,8 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Qt (macOS / Windows)
-        if: runner.os != 'Linux'
+      - name: Qt (Windows)
+        if: runner.os == 'Windows'
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.8.*'
@@ -29,9 +29,9 @@ jobs:
             qml6-module-qtquick-controls qml6-module-qtquick-window qml6-module-qtqml-workerscript \
             qml6-module-qttest qml6-module-qtquick-templates qml6-module-qtqml qml6-module-qtquick-layouts libgl-dev
 
-      - name: Ninja (macOS)
+      - name: Qt and Ninja (macOS, Homebrew, same as the README)
         if: runner.os == 'macOS'
-        run: brew install ninja
+        run: brew install qt ninja
 
       - name: Ninja (Windows)
         if: runner.os == 'Windows'
@@ -55,7 +55,7 @@ jobs:
       - name: Package (macOS)
         if: runner.os == 'macOS'
         run: |
-          cmake --install build/ci --prefix dist
+          cmake --install build/ci --prefix "${{ github.workspace }}/dist"
           # Smoke test: the packaged app must still be running after 10 s.
           dist/cluster.app/Contents/MacOS/cluster --no-sim & pid=$!
           sleep 10
@@ -67,7 +67,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          cmake --install build/ci --prefix dist
+          cmake --install build/ci --prefix "${{ github.workspace }}/dist"
           # Smoke test: the packaged app must still be running after 10 s.
           $p = Start-Process -FilePath dist/bin/cluster.exe -ArgumentList '--no-sim' -PassThru
           Start-Sleep -Seconds 10
