@@ -11,7 +11,7 @@ Download it from GitHub (green **Code** button → **Download ZIP**, then unzip)
 Every push to GitHub builds ready-to-run packages. Open the repository on GitHub (you must be signed in) → **Actions** → the latest green run → **Artifacts** at the bottom. Artifacts are kept for 90 days.
 
 - **Windows 11:** download `cluster-windows-x64`, unzip it, open the `bin` folder and start `cluster.exe`. Keep the folder together; the `bin`, `plugins` and `qml` folders belong to each other.
-- **macOS:** download `cluster-macos-arm64`. GitHub wraps it in a second zip, so unzip twice until you see `cluster.app`. The app is not signed by Apple, so the first time macOS blocks it: double-click it once, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+- **macOS:** download `cluster-macos-arm64`. GitHub wraps it in a second zip, so unzip twice until you see `cluster.app`. The app is not signed by Apple, so macOS blocks downloaded copies. Open **Terminal**, type `xattr -cr ` (with the space), drag `cluster.app` into the Terminal window and press Enter. Then open the app normally. If macOS still refuses, go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 
 ## Build and run on macOS (Apple Silicon, e.g. M2)
 
