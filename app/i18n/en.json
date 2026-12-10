@@ -1,0 +1,17 @@
+{
+  "menu.title": "Menu",
+  "menu.themes": "Themes",
+  "menu.carplayOnly": "CarPlay only",
+  "menu.settings": "Settings",
+  "settings.language": "Language",
+  "settings.speedUnit": "Speed unit",
+  "settings.tempUnit": "Temperature",
+  "settings.restart": "Restart",
+  "lang.en": "English",
+  "lang.bg": "Български",
+  "lamp.oil": "Oil pressure",
+  "lamp.charge": "Charging",
+  "lamp.brake": "Brake",
+  "lamp.checkEngine": "Check engine",
+  "carplay.placeholder": "CarPlay"
+}

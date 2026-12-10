@@ -1,0 +1,17 @@
+{
+  "menu.title": "Меню",
+  "menu.themes": "Теми",
+  "menu.carplayOnly": "Само CarPlay",
+  "menu.settings": "Настройки",
+  "settings.language": "Език",
+  "settings.speedUnit": "Мерна единица за скорост",
+  "settings.tempUnit": "Температура",
+  "settings.restart": "Рестарт",
+  "lang.en": "English",
+  "lang.bg": "Български",
+  "lamp.oil": "Налягане на маслото",
+  "lamp.charge": "Зареждане",
+  "lamp.brake": "Спирачки",
+  "lamp.checkEngine": "Проверка на двигателя",
+  "carplay.placeholder": "CarPlay"
+}
