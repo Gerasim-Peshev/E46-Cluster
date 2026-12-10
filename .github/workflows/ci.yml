@@ -21,6 +21,15 @@ jobs:
           version: '6.8.*'
           cache: true
 
+      # Official Qt build for macOS: Homebrew's split Qt makes macdeployqt crawl.
+      # 6.10 because open-source 6.8.x stops at 6.8.3, which links the AGL framework Xcode 26 removed.
+      - name: Qt (macOS)
+        if: runner.os == 'macOS'
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.10.*'
+          cache: true
+
       - name: Qt (Ubuntu packages, Qt 6.4)
         if: runner.os == 'Linux'
         run: |
@@ -29,9 +38,9 @@ jobs:
             qml6-module-qtquick-controls qml6-module-qtquick-window qml6-module-qtqml-workerscript \
             qml6-module-qttest qml6-module-qtquick-templates qml6-module-qtqml qml6-module-qtquick-layouts libgl-dev
 
-      - name: Qt and Ninja (macOS, Homebrew, same as the README)
+      - name: Ninja (macOS)
         if: runner.os == 'macOS'
-        run: brew install qt ninja
+        run: brew install ninja
 
       - name: Ninja (Windows)
         if: runner.os == 'Windows'
