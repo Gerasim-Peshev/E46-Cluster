@@ -1,0 +1,85 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-14, name: macos-arm64 }
+          - { os: windows-2022, name: windows-x64 }
+          - { os: ubuntu-24.04, name: linux-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Qt (macOS / Windows)
+        if: runner.os != 'Linux'
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          cache: true
+
+      - name: Qt (Ubuntu packages, Qt 6.4)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build qt6-base-dev qt6-declarative-dev qml6-module-qtquick \
+            qml6-module-qtquick-controls qml6-module-qtquick-window qml6-module-qtqml-workerscript \
+            qml6-module-qttest qml6-module-qtquick-templates qml6-module-qtqml qml6-module-qtquick-layouts libgl-dev
+
+      - name: Ninja (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja
+
+      - name: MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure
+        run: cmake --preset ci
+
+      - name: Build
+        run: cmake --build --preset ci
+
+      - name: Test
+        run: ctest --preset ci
+        env:
+          QT_QPA_PLATFORM: offscreen
+
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          cmake --install build/ci --prefix dist
+          # Smoke test: the packaged app must still be running after 10 s.
+          dist/cluster.app/Contents/MacOS/cluster --no-sim & pid=$!
+          sleep 10
+          kill -0 $pid || { echo "packaged app exited early"; exit 1; }
+          kill $pid
+          ditto -c -k --keepParent dist/cluster.app cluster-macos-arm64.zip
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cmake --install build/ci --prefix dist
+          # Smoke test: the packaged app must still be running after 10 s.
+          $p = Start-Process -FilePath dist/bin/cluster.exe -ArgumentList '--no-sim' -PassThru
+          Start-Sleep -Seconds 10
+          if ($p.HasExited) { Write-Error "packaged app exited early (code $($p.ExitCode))"; exit 1 }
+          Stop-Process -Id $p.Id
+
+      - name: Upload package (macOS)
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cluster-macos-arm64
+          path: cluster-macos-arm64.zip
+
+      - name: Upload package (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cluster-windows-x64
+          path: dist/
