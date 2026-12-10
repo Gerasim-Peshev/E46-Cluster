@@ -65,6 +65,10 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           cmake --install build/ci --prefix "${{ github.workspace }}/dist"
+          # macdeployqt edits the binaries, which breaks their signature; macOS then calls the app "damaged".
+          # Re-sign ad hoc (no Apple account needed) so the bundle is consistent.
+          codesign --force --deep --sign - dist/cluster.app
+          codesign --verify --deep --strict dist/cluster.app
           # Smoke test: the packaged app must still be running after 10 s.
           dist/cluster.app/Contents/MacOS/cluster --no-sim & pid=$!
           sleep 10
